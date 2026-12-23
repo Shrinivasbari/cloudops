@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
       - name: cloudops-api
-        image: cloudops-api:v1
+        image: ghcr.io/shrinivasbari/cloudops-api:latest
         imagePullPolicy: IfNotPresent
         ports:
         - containerPort: 8000
