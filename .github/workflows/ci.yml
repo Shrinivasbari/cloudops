@@ -124,18 +124,4 @@ jobs:
       - name: Check API health
         shell: powershell
         run: |
-          $job = Start-Job -ScriptBlock {
-            kubectl port-forward service/cloudops-service 18004:8000
-          }
-          try {
-            Start-Sleep -Seconds 5
-            $response = Invoke-RestMethod http://127.0.0.1:18004/health
-            if ($response.status -ne "healthy") {
-              throw "API health check failed"
-            }
-            Write-Host "API health check passed"
-          }
-          finally {
-            Stop-Job $job -ErrorAction SilentlyContinue
-            Remove-Job $job -Force -ErrorAction SilentlyContinue
-          }
+          kubectl exec deployment/cloudops-api -- python -c "import json,urllib.request; r=urllib.request.urlopen('http://127.0.0.1:8000/health'); data=json.load(r); print(r.status,data); assert r.status == 200 and data.get('status') == 'healthy'"
