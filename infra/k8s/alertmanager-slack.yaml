@@ -1,0 +1,26 @@
+apiVersion: monitoring.coreos.com/v1alpha1
+kind: AlertmanagerConfig
+metadata:
+  name: slack-notifications
+  namespace: monitoring
+  labels:
+    release: monitoring
+spec:
+  route:
+    receiver: slack
+    groupBy:
+      - alertname
+      - severity
+    groupWait: 10s
+    groupInterval: 1m
+    repeatInterval: 1h
+  receivers:
+    - name: slack
+      slackConfigs:
+        - apiURL:
+            name: slack-webhook
+            key: url
+          channel: "#cloudops-alerts"
+          sendResolved: true
+          title: "CloudOps Alert: {{ .Status }}"
+          text: "{{ range .Alerts }}{{ .Annotations.summary }}{{ end }}"
