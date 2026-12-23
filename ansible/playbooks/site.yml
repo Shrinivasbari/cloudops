@@ -1,0 +1,7 @@
+---
+- name: CloudOps Ansible connectivity test
+  hosts: local
+  gather_facts: true
+  tasks:
+    - name: Verify Ansible connection
+      ansible.builtin.ping:

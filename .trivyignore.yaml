@@ -1,0 +1,18 @@
+vulnerabilities:
+  - id: CVE-2025-47273
+    purls:
+      - "pkg:pypi/setuptools@70.3.0"
+    expired_at: 2027-01-22
+    statement: "SBOM-only false positive. Runtime inspection confirmed setuptools is absent."
+
+  - id: CVE-2026-59890
+    purls:
+      - "pkg:pypi/setuptools@70.3.0"
+    expired_at: 2027-01-22
+    statement: "SBOM-only false positive. Runtime inspection confirmed setuptools is absent."
+
+  - id: GHSA-xmj3-9gf7-h52w
+    purls:
+      - "pkg:pypi/setuptools@70.3.0"
+    expired_at: 2027-01-22
+    statement: "SBOM-only false positive. Runtime inspection confirmed setuptools is absent."

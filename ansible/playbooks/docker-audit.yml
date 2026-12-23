@@ -1,0 +1,14 @@
+---
+- name: CloudOps Docker audit
+  hosts: local
+  gather_facts: false
+  tasks:
+    - name: List Docker containers
+      community.docker.docker_host_info:
+        containers: true
+      register: docker_info
+
+    - name: Display container names and status
+      ansible.builtin.debug:
+        msg: "{{ item.Names }} - {{ item.Status }}"
+      loop: "{{ docker_info.containers }}"
