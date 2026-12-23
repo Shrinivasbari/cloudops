@@ -77,3 +77,22 @@ jobs:
 
       - name: Verify deployment
         run: kubectl rollout status deployment/cloudops-api --timeout=180s
+
+      - name: Check API health
+        shell: powershell
+        run: |
+          $job = Start-Job -ScriptBlock {
+            kubectl port-forward service/cloudops-service 18004:8000
+          }
+          try {
+            Start-Sleep -Seconds 5
+            $response = Invoke-RestMethod http://127.0.0.1:18004/health
+            if ($response.status -ne "healthy") {
+              throw "API health check failed"
+            }
+            Write-Host "API health check passed"
+          }
+          finally {
+            Stop-Job $job -ErrorAction SilentlyContinue
+            Remove-Job $job -Force -ErrorAction SilentlyContinue
+          }
