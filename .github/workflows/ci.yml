@@ -30,7 +30,7 @@ jobs:
         run: docker build -t cloudops-api:ci -f apps/api/Dockerfile .
 
       - name: Scan Docker image with Trivy
-       uses: aquasecurity/trivy-action@v0.36.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: cloudops-api:ci
           format: table
