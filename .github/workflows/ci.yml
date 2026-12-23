@@ -4,7 +4,6 @@ name: CloudOps CI/CD
 on:
   push:
     branches: [main]
- 
 
 permissions:
   contents: read
@@ -42,7 +41,6 @@ jobs:
           ignore-unfixed: true
 
       - name: Login to GitHub Container Registry
-        if: github.event_name == 'push'
         uses: docker/login-action@v3
         with:
           registry: ghcr.io
@@ -50,9 +48,32 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Push Docker image to GHCR
-        if: github.event_name == 'push'
         run: |
           docker tag cloudops-api:ci ghcr.io/shrinivasbari/cloudops-api:latest
           docker tag cloudops-api:ci ghcr.io/shrinivasbari/cloudops-api:${{ github.sha }}
           docker push ghcr.io/shrinivasbari/cloudops-api:latest
           docker push ghcr.io/shrinivasbari/cloudops-api:${{ github.sha }}
+
+  deploy-to-kind:
+    needs: build-and-test
+    runs-on: [self-hosted, Windows, X64]
+
+    steps:
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Pull Docker image
+        run: docker pull ghcr.io/shrinivasbari/cloudops-api:${{ github.sha }}
+
+      - name: Load image into Kind
+        run: kind load docker-image ghcr.io/shrinivasbari/cloudops-api:${{ github.sha }} --name cloudops-cluster
+
+      - name: Deploy to Kubernetes
+        run: kubectl set image deployment/cloudops-api cloudops-api=ghcr.io/shrinivasbari/cloudops-api:${{ github.sha }}
+
+      - name: Verify deployment
+        run: kubectl rollout status deployment/cloudops-api --timeout=180s
