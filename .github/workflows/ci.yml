@@ -21,6 +21,9 @@ jobs:
 
       - name: Install dependencies
         run: pip install -r requirements.txt
+        
+      - name: Run API tests
+        run: python -m pytest -v
 
       - name: Build Docker image
         run: docker build -t cloudops-api:ci -f apps/api/Dockerfile .
