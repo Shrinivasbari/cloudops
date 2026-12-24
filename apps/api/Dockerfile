@@ -15,8 +15,8 @@ RUN useradd --create-home --shell /usr/sbin/nologin appuser
 COPY requirements.txt .
 
 RUN python -m pip install --upgrade pip \
-    && pip install -r requirements.txt \
-    && python -m pip uninstall -y setuptools
+    && python -m pip install -r requirements.txt \
+    && python -m pip install --no-cache-dir --upgrade setuptools==78.1.1
 
 COPY apps/api/ .
 
