@@ -1,10 +1,8 @@
-# AI-Powered CloudOps
+﻿# AI-Powered CloudOps
 
 An AI-Powered CloudOps platform focused on automating application deployment, monitoring infrastructure, and improving operational reliability using DevOps and cloud-native technologies.
 
-The project combines containerization, Kubernetes orchestration, CI/CD automation, monitoring, logging, and alerting to build a reliable cloud operations environment.
-
----
+The platform combines Docker, Kubernetes, GitHub Actions CI/CD, security scanning, monitoring, centralized logging, and alerting.
 
 ## Project Objectives
 
@@ -16,13 +14,12 @@ The project combines containerization, Kubernetes orchestration, CI/CD automatio
 - Configure automated monitoring alerts.
 - Establish a foundation for AI-assisted incident analysis.
 
----
-
 ## Technology Stack
 
 | Category | Technologies |
 |---|---|
 | Backend | Python, FastAPI |
+| Database | PostgreSQL |
 | Containerization | Docker |
 | Orchestration | Kubernetes, Kind |
 | CI/CD | GitHub Actions |
@@ -34,58 +31,50 @@ The project combines containerization, Kubernetes orchestration, CI/CD automatio
 | Infrastructure Metrics | Kubernetes Metrics Server |
 | Version Control | Git, GitHub |
 
----
-
 ## Architecture Overview
 
 ```text
-             Developer
-                 |
-                 v
-             GitHub
-                 |
-                 v
-          GitHub Actions
-                 |
-        +--------+---------+
-        |                  |
-        v                  v
-    Run Tests          Docker Build
-                           |
-                           v
-                      Trivy Scan
-                           |
-                           v
-                    Push Image to GHCR
-                           |
-                           v
-                 Self-Hosted Runner
-                           |
-                           v
-                  Kind Kubernetes
-                           |
-                           v
-                   CloudOps Service
-                           |
-                  +--------+--------+
-                  |                 |
-                  v                 v
-             API Replica 1     API Replica 2
-                  |                 |
-                  +--------+--------+
-                           |
-                           v
-                   Prometheus
-                           |
-                           v
-                        Grafana
+                 Developer
+                     |
+                     v
+                  GitHub
+                     |
+                     v
+              GitHub Actions
+                     |
+          +----------+----------+
+          |                     |
+          v                     v
+      Run Tests             Docker Build
+                                |
+                                v
+                           Trivy Scan
+                                |
+                                v
+                        Push Image to GHCR
+                                |
+                                v
+                       Self-Hosted Runner
+                                |
+                                v
+                       Kind Kubernetes
+                                |
+                                v
+                         CloudOps API
+                          /         \
+                         v           v
+                    API Pod 1    API Pod 2
+                         \           /
+                          v         v
+                          Prometheus
+                              |
+                              v
+                           Grafana
 
-       Kubernetes Logs --> Grafana Alloy --> Loki
+     Kubernetes Logs --> Grafana Alloy --> Loki
 
-       Prometheus Alerts --> Alertmanager --> Slack
+     Prometheus Alerts --> Alertmanager --> Slack
 ```
-
----
 
 ## Application Features
 
@@ -100,6 +89,7 @@ The CloudOps API is developed using FastAPI.
 | `/metrics` | Exposes Prometheus metrics |
 | `/fail` | Simulates an HTTP 500 error |
 | `/crash` | Simulates an application process crash |
+| `/docs` | Interactive API documentation |
 
 ### Application Metrics
 
@@ -114,8 +104,6 @@ Kubernetes monitoring includes:
 - Pod restarts
 - Container CPU usage
 - Container memory usage
-
----
 
 ## Kubernetes Deployment
 
@@ -133,7 +121,7 @@ The application runs inside a local Kubernetes cluster created using Kind.
 
 ```powershell
 kubectl get nodes
-kubectl get pods
+kubectl get pods -o wide
 kubectl get services
 kubectl get deployment cloudops-api
 ```
@@ -144,14 +132,12 @@ kubectl get deployment cloudops-api
 kubectl port-forward service/cloudops-service 8000:8000
 ```
 
-Open:
+Open these URLs after port forwarding:
 
 - API: http://127.0.0.1:8000/
 - Health: http://127.0.0.1:8000/health
 - API Documentation: http://127.0.0.1:8000/docs
 - Metrics: http://127.0.0.1:8000/metrics
-
----
 
 ## CI/CD Pipeline
 
@@ -170,7 +156,7 @@ GitHub Actions automates continuous integration and deployment.
 9. The image is loaded into the Kind Kubernetes cluster.
 10. Kubernetes deployment is updated.
 11. Deployment rollout is verified.
-12. An automated API health check confirms deployment success.
+12. API health is checked.
 
 ### CI/CD Configuration
 
@@ -180,16 +166,25 @@ GitHub Actions automates continuous integration and deployment.
 - **Container registry:** `ghcr.io/shrinivasbari/cloudops-api`
 - **Kubernetes cluster:** `cloudops-cluster`
 
-### CI/CD Validation
+### Latest CI/CD Validation
 
-- GitHub Actions workflow successfully executed.
-- Docker image published to GHCR.
-- Kubernetes deployment updated successfully.
+The GitHub Actions workflow completed successfully for commit `57a9eb5`.
+
+| Pipeline Job | Result |
+|---|---|
+| Security scan | Passed |
+| Build and test | Passed |
+| Deploy to Kind | Passed |
+
+Additional verification:
+
+- Docker image successfully published to GHCR.
+- Kubernetes deployment successfully updated.
 - Both API replicas running and ready.
-- Automated health check passed.
-- Deployment rollout successfully verified.
-
----
+- Deployment rollout successfully completed.
+- API health check returned HTTP 200.
+- Psycopg binary driver successfully verified.
+- Security scan summary reported no leaks detected.
 
 ## Monitoring and Observability
 
@@ -213,8 +208,6 @@ The project uses Prometheus and Grafana for monitoring application and Kubernete
 
 ### Prometheus Verification
 
-Both CloudOps API replicas are monitored by Prometheus.
-
 Example Prometheus queries:
 
 ```promql
@@ -228,8 +221,6 @@ sum(rate(cloudops_requests_total[1m]))
 ```promql
 up{namespace="default",service="cloudops-service"}
 ```
-
----
 
 ## Logging and Alerting
 
@@ -245,22 +236,17 @@ up{namespace="default",service="cloudops-service"}
 - Alertmanager processes and routes alerts.
 - Slack integration delivers alert notifications.
 
----
-
 ## Project Structure
 
 ```text
 cloudops/
-│
 ├── .github/
 │   └── workflows/
 │       └── ci.yml
-│
 ├── apps/
 │   └── api/
 │       ├── main.py
 │       └── Dockerfile
-│
 ├── infra/
 │   └── k8s/
 │       ├── deployment.yaml
@@ -268,30 +254,24 @@ cloudops/
 │       ├── cloudops-servicemonitor.yaml
 │       ├── cloudops-alerts.yaml
 │       └── alertmanager-slack.yaml
-│
 ├── backend/
 ├── frontend/
 ├── docs/
-│
 ├── requirements.txt
 ├── README.md
 └── .gitignore
 ```
 
----
-
 ## Future Enhancements
 
 - Terraform-based cloud infrastructure provisioning.
 - AWS deployment and cloud resource management.
-- PostgreSQL integration for incident and deployment data.
+- Expanded PostgreSQL-backed incident and deployment management.
 - User authentication and role-based access control.
 - AI-powered incident analysis and root cause detection.
 - Automated incident recommendations.
 - React-based CloudOps management dashboard.
 - Advanced security and infrastructure monitoring.
-
----
 
 ## Repository
 
@@ -299,15 +279,21 @@ cloudops/
 
 **Branch:** `main`
 
----
-
 ## Project Status
 
-The project currently includes a containerized FastAPI application, Kubernetes deployment, automated CI/CD pipeline, Prometheus and Grafana monitoring, centralized logging, and Slack alert integration.
+The project includes:
 
-Further development will extend the platform with cloud infrastructure automation, backend services, AI-assisted incident analysis, and a web dashboard.
+- Containerized FastAPI application.
+- Kubernetes deployment with two replicas.
+- Automated GitHub Actions CI/CD pipeline.
+- Docker image publishing through GHCR.
+- Trivy security scanning.
+- Prometheus and Grafana monitoring.
+- Centralized logging using Loki and Grafana Alloy.
+- Alerting integration using Alertmanager and Slack.
+- PostgreSQL connectivity with the Psycopg binary driver.
 
----
+The latest deployment and API health checks completed successfully.
 
 ## Author
 
