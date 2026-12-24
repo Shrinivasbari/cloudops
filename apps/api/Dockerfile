@@ -18,7 +18,7 @@ RUN python -m pip install --upgrade pip \
     && python -m pip install -r requirements.txt \
     && python -m pip install --no-cache-dir --upgrade "setuptools>=80.10.2"
 
-COPY apps/api/ .
+COPY apps/ ./apps/
 
 RUN chown -R appuser:appuser /app
 
@@ -26,4 +26,4 @@ USER appuser
 
 EXPOSE 8000
 
-CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["uvicorn", "apps.api.main:app", "--host", "0.0.0.0", "--port", "8000"]
