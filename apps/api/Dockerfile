@@ -16,7 +16,7 @@ COPY requirements.txt .
 
 RUN python -m pip install --upgrade pip \
     && python -m pip install -r requirements.txt \
-    && python -m pip install --no-cache-dir --upgrade setuptools==78.1.1
+    && python -m pip install --no-cache-dir --upgrade "setuptools>=80.10.2"
 
 COPY apps/api/ .
 

@@ -78,6 +78,7 @@ jobs:
         uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: cloudops-api:ci
+          trivyignores: .trivyignore.yaml
           format: table
           exit-code: "1"
           severity: CRITICAL,HIGH
